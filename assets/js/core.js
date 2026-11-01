@@ -1,184 +1,190 @@
-/* ===== CORE ENGINE (GLOBAL) ===== */
+/* ==============================================================================
+   RICSON RAMOS | CORE & NAVIGATION CONTROLLER (SUBPAGES & GLOBAL)
+   Theme (Dark/Light) • Language (PT-BR/EN) • Mobile Nav • Performance Observability
+   ============================================================================== */
+
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof PortfolioData === 'undefined') return;
+    // =========================================================================
+    // 1. THEME CONTROLLER (Dark Mode / Light Mode)
+    // =========================================================================
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-    const { config } = PortfolioData;
+    function getPreferredTheme() {
+        const storedTheme = localStorage.getItem('theme');
+        if (storedTheme === 'dark' || storedTheme === 'light') {
+            return storedTheme;
+        }
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches 
+            ? 'light' 
+            : 'dark';
+    }
 
-    // 0. HAMBURGER MENU & SCROLL LOCK
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+
+        if (themeMeta) {
+            themeMeta.setAttribute('content', theme === 'dark' ? '#07090e' : '#f8fafc');
+        }
+
+        if (themeToggleBtn) {
+            const isDark = theme === 'dark';
+            themeToggleBtn.setAttribute('aria-pressed', (!isDark).toString());
+            const currentLang = getCurrentLanguage();
+            const label = isDark 
+                ? (currentLang.startsWith('en') ? 'Light Mode' : 'Modo Claro') 
+                : (currentLang.startsWith('en') ? 'Dark Mode' : 'Modo Escuro');
+            themeToggleBtn.setAttribute('title', label);
+            themeToggleBtn.setAttribute('aria-label', label);
+        }
+
+        document.dispatchEvent(new CustomEvent('portfolioThemeChange', { detail: { theme } }));
+    }
+
+    // Apply initial theme
+    const initialTheme = getPreferredTheme();
+    applyTheme(initialTheme);
+
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme);
+        });
+    }
+
+    if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('theme')) {
+                applyTheme(e.matches ? 'dark' : 'light');
+            }
+        });
+    }
+
+    // =========================================================================
+    // 2. LANGUAGE CONTROLLER (PT-BR / EN)
+    // =========================================================================
+    function getNestedValue(obj, path) {
+        return path.split('.').reduce((prev, curr) => (prev ? prev[curr] : undefined), obj);
+    }
+
+    function getCurrentLanguage() {
+        const storedLang = localStorage.getItem('lang');
+        if (storedLang === 'en' || storedLang === 'pt-BR') {
+            return storedLang;
+        }
+        const browserLang = navigator.language || navigator.userLanguage || 'pt';
+        return browserLang.toLowerCase().startsWith('en') ? 'en' : 'pt-BR';
+    }
+
+    function applyLanguage(lang) {
+        const currentLang = lang.startsWith('en') ? 'en' : 'pt-BR';
+        document.documentElement.setAttribute('lang', currentLang);
+        localStorage.setItem('lang', currentLang);
+
+        if (typeof PortfolioData !== 'undefined' && PortfolioData.getData) {
+            const localeData = PortfolioData.getData(currentLang);
+            const { i18n } = localeData;
+
+            // Update all [data-i18n]
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const translation = getNestedValue(i18n, key);
+                if (translation !== undefined) {
+                    el.innerHTML = translation;
+                }
+            });
+
+            // Update theme toggle button label
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            if (themeToggleBtn && i18n && i18n.theme) {
+                const label = currentTheme === 'dark' ? i18n.theme.light : i18n.theme.dark;
+                themeToggleBtn.setAttribute('title', label);
+                themeToggleBtn.setAttribute('aria-label', label);
+            }
+        }
+
+        // Update active class on language buttons
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            const btnLang = btn.getAttribute('data-lang');
+            const isActive = (btnLang === currentLang) || 
+                             (btnLang === 'pt-BR' && currentLang.startsWith('pt')) ||
+                             (btnLang === 'en' && currentLang.startsWith('en'));
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-pressed', isActive.toString());
+        });
+
+        // Broadcast event so page scripts (like case-study.js) can react
+        document.dispatchEvent(new CustomEvent('portfolioLanguageChange', { detail: { lang: currentLang } }));
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetLang = btn.getAttribute('data-lang');
+            if (targetLang) {
+                applyLanguage(targetLang);
+            }
+        });
+    });
+
+    // Apply initial language
+    const initialLang = getCurrentLanguage();
+    applyLanguage(initialLang);
+
+    // =========================================================================
+    // 3. MOBILE NAVBAR CONTROLS
+    // =========================================================================
     const navToggle = document.getElementById('nav-toggle');
-    const navList = document.getElementById('nav-list');
-    
-    function toggleMenu(forceClose = false) {
-        const isOpen = forceClose ? false : navList.classList.toggle('open');
-        navToggle.setAttribute('aria-expanded', isOpen);
-        navToggle.classList.toggle('open', isOpen);
-        document.body.style.overflow = isOpen ? 'hidden' : '';
+    const navMenu = document.getElementById('nav-menu');
 
-        if (isOpen) {
-            // Focus Trap - Focus first link
-            const firstLink = navList.querySelector('a');
-            if (firstLink) firstLink.focus();
-        } else {
-            // Restore Focus
-            navToggle.focus();
-        }
-    }
-
-    if (navToggle && navList) {
-        navToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleMenu();
-        });
-        
-        // Close on link click
-        navList.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', () => toggleMenu(true));
+    if (navToggle && navMenu) {
+        navToggle.addEventListener('click', () => {
+            const isOpen = navMenu.classList.toggle('open');
+            navToggle.setAttribute('aria-expanded', isOpen);
+            navToggle.innerHTML = isOpen 
+                ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>'
+                : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
         });
 
-        // Close on outside click
+        navMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+            });
+        });
+
         document.addEventListener('click', (e) => {
-            if (navList.classList.contains('open') && !navList.contains(e.target) && !navToggle.contains(e.target)) {
-                toggleMenu(true);
+            if (navMenu.classList.contains('open') && !navMenu.contains(e.target) && !navToggle.contains(e.target)) {
+                navMenu.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
             }
         });
 
-        // ESC key to close
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && navList.classList.contains('open')) {
-                toggleMenu(true);
-            }
-            
-            // Basic Focus Trap (Loop tabbing)
-            if (e.key === 'Tab' && navList.classList.contains('open')) {
-                const focusableEls = navList.querySelectorAll('a');
-                const first = focusableEls[0];
-                const last = focusableEls[focusableEls.length - 1];
-
-                if (e.shiftKey && document.activeElement === first) {
-                    last.focus();
-                    e.preventDefault();
-                } else if (!e.shiftKey && document.activeElement === last) {
-                    first.focus();
-                    e.preventDefault();
-                }
+            if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+                navMenu.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+                navToggle.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
             }
         });
     }
 
-    // 1. GLOBAL UI INITIALIZATION
-    document.title = config.seo.title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', config.seo.description);
-
-    // 2. NAV INDICATOR LOGIC (Optimized with ResizeObserver)
-    const nav = document.querySelector('#main-nav');
-    if (nav) {
-        const indicator = document.createElement('div');
-        indicator.classList.add('active-element');
-        nav.appendChild(indicator);
-
-        function updateIndicator(targetEl) {
-            if (!targetEl) return;
-            const rect = targetEl.getBoundingClientRect();
-            const navRect = nav.getBoundingClientRect();
-            
-            gsap.to(indicator, {
-                left: rect.left - navRect.left,
-                width: rect.width,
-                duration: 0.5,
-                ease: "power3.out"
-            });
-        }
-
-        const resizeObserver = new ResizeObserver(() => {
-            const activeEl = document.querySelector('.nav-item.active a, .nav-item.active button');
-            if (activeEl) updateIndicator(activeEl);
-        });
-        resizeObserver.observe(nav);
-
-        // Global Nav Observer (Sections)
-        const sectionObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const id = entry.target.getAttribute('id');
-                    document.querySelectorAll('.nav-item').forEach(item => {
-                        const el = item.querySelector('a, button');
-                        const isActive = el.getAttribute('data-section') === id;
-                        item.classList.toggle('active', isActive);
-                        if (isActive) updateIndicator(el);
-                    });
-                }
-            });
-        }, { threshold: 0.3 });
-        document.querySelectorAll('section').forEach(s => sectionObserver.observe(s));
-
-        // Nav Click Handlers
-        nav.querySelectorAll('a, button').forEach(el => {
-            el.addEventListener('click', (e) => {
-                const sectionId = el.getAttribute('data-section');
-                if (!sectionId) return;
-
-                const section = document.getElementById(sectionId);
-                if (section) {
-                    e.preventDefault();
-                    section.scrollIntoView({ behavior: 'smooth' });
-                    history.pushState(null, null, `#${sectionId}`);
-                }
-            });
-        });
-    }
-
-    // 3. REVEAL ANIMATIONS
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                revealObserver.unobserve(entry.target); // Optimize performance
-            }
-        });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(r => revealObserver.observe(r));
-
-    // 4. FOOTER & SOCIALS
-    const contactLinks = document.querySelector('.contact-links');
-    if (contactLinks) {
-        contactLinks.innerHTML = `
-            <a href="mailto:${config.email}" class="link-item btn outline-btn">Email</a>
-            <a href="${config.social.linkedin}" class="link-item btn outline-btn" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="${config.social.github}" class="link-item btn outline-btn" target="_blank" rel="noopener">GitHub</a>
-        `;
-    }
-
-    // 5. PRODUCTION INSTRUMENTATION (Staff-Level Observability)
+    // =========================================================================
+    // 4. PERFORMANCE OBSERVABILITY (RUM Metrics)
+    // =========================================================================
     if ('PerformanceObserver' in window) {
-        // Track LCP (Largest Contentful Paint)
-        const lcpObserver = new PerformanceObserver((entryList) => {
-            const entries = entryList.getEntries();
-            const lastEntry = entries[entries.length - 1];
-            console.log(`[RUM] LCP: ${lastEntry.startTime.toFixed(2)}ms`, lastEntry);
-        });
-        lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
-
-        // Track INP / Long Animation Frames (Experimental but recommended)
-        const longTaskObserver = new PerformanceObserver((entryList) => {
-            for (const entry of entryList.getEntries()) {
-                if (entry.duration > 50) {
-                    console.warn(`[RUM] Long Task Detected: ${entry.duration.toFixed(2)}ms at ${entry.startTime.toFixed(2)}ms`);
+        try {
+            const lcpObserver = new PerformanceObserver((entryList) => {
+                const entries = entryList.getEntries();
+                const lastEntry = entries[entries.length - 1];
+                if (lastEntry) {
+                    console.log(`[RUM] LCP: ${lastEntry.startTime.toFixed(2)}ms`);
                 }
-            }
-        });
-        longTaskObserver.observe({ type: 'longtask' });
-
-        // Track Layout Shifts (CLS)
-        let clsValue = 0;
-        const clsObserver = new PerformanceObserver((entryList) => {
-            for (const entry of entryList.getEntries()) {
-                if (!entry.hadRecentInput) {
-                    clsValue += entry.value;
-                    console.log(`[RUM] Cumulative Layout Shift: ${clsValue.toFixed(4)}`);
-                }
-            }
-        });
-        clsObserver.observe({ type: 'layout-shift', buffered: true });
+            });
+            lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
+        } catch (e) {}
     }
 });

@@ -4,99 +4,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpaceX ETL | Case Study</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <title>SpaceX Production ETL Pipeline | Case Study — Ricson Ramos</title>
+    <meta name="description" content="Estudo de caso técnico: pipeline de produção SpaceX com Apache Airflow, dbt dimensional, PostgreSQL e Metabase.">
+    <meta name="theme-color" content="#07090e">
+
+    <!-- Theme & Language Preload (Zero FOUC) -->
+    <script>
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = savedTheme ? savedTheme : (systemDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+
+                const savedLang = localStorage.getItem('lang');
+                const browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+                const lang = savedLang ? savedLang : (browserLang.startsWith('en') ? 'en' : 'pt-BR');
+                document.documentElement.setAttribute('lang', lang);
+            } catch (e) {}
+        })();
+    </script>
+
     <link rel="stylesheet" href="../../assets/css/main.css">
     <link rel="stylesheet" href="../../assets/css/storytelling.css">
 </head>
 
+<body class="project-page">
 
-<body class="dracula project-page">
-
-    <!-- Dashboard Static UI -->
+    <!-- Dashboard Static Background -->
     <div class="dashboard-bg"></div>
-    <div class="scroll-hint">SCROLL TO DISCOVER // DEEP DIVE</div>
+    <div class="scroll-hint" id="case-scroll-hint" data-i18n="case.scroll_hint">ROLE PARA EXPLORAR // ANÁLISE PROFUNDA</div>
 
-    <!-- Header / Nav with Active Indicator -->
-    <header class="navbar navbar--fixed">
+    <!-- Sticky Glass Header / Navbar -->
+    <header class="navbar">
         <div class="container nav-wrapper">
+            <a href="../../index.html" class="nav-brand" aria-label="Página Inicial">
+                <span class="nav-brand-dot"></span>
+                <span>Ricson Ramos</span>
+            </a>
 
-            <div class="logo">
-                <a href="../../index.html" style="text-decoration: none; color: inherit;">
-                    <!-- Injected by core.js -->
-                </a>
-            </div>
-
-            <nav id="main-nav">
-                <button id="nav-toggle" aria-label="Menu" aria-expanded="false">
-                    <span></span><span></span><span></span>
-                </button>
-                <ul id="nav-list">
-                    <li class="nav-item"><a href="../../index.html#hero" data-section="hero">Home</a></li>
-                    <li class="nav-item"><a href="../../index.html#projects" data-section="projects">Projects</a></li>
-                    <li class="nav-item"><a href="../../index.html#experience" data-section="experience">Experience</a>
+            <!-- Navigation Links -->
+            <nav>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="../../index.html#projects" class="nav-link" data-i18n="nav.projects">Estudos de Caso</a></li>
+                    <li><a href="../../index.html#experience" class="nav-link" data-i18n="nav.experience">Trajetória</a></li>
+                    <li><a href="../../index.html#philosophy" class="nav-link" data-i18n="nav.philosophy">Como Trabalho</a></li>
+                    <li><a href="../../index.html#contact" class="nav-link" data-i18n="nav.contact">Contato</a></li>
+                    <li>
+                        <a href="https://www.linkedin.com/in/ricsonramos/" target="_blank" rel="noopener noreferrer" class="nav-link">LinkedIn ↗</a>
                     </li>
-                    <li class="nav-item"><a href="../../index.html#contact" data-section="contact">Contact</a></li>
-                    <li class="nav-item"><a href="https://github.com/RicsonRamos/RicsonRamos" target="_blank">About</a>
+                    <li>
+                        <a href="https://github.com/RicsonRamos" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
                     </li>
                 </ul>
             </nav>
+
+            <!-- Nav Actions: Theme + Language + Mobile Toggle -->
+            <div class="nav-actions">
+                <div class="nav-controls">
+                    <!-- Language Switcher: PT-BR / EN -->
+                    <div class="lang-switch" role="group" aria-label="Selecionar idioma / Select language">
+                        <button type="button" class="lang-btn active" data-lang="pt-BR" aria-pressed="true" aria-label="Português">PT</button>
+                        <span class="lang-divider" aria-hidden="true">/</span>
+                        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+                    </div>
+
+                    <!-- Theme Toggle: Dark / Light -->
+                    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar modo claro / escuro" title="Alternar modo claro / escuro">
+                        <span class="theme-icon-sun" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </span>
+                        <span class="theme-icon-moon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+
+                <button class="nav-toggle" id="nav-toggle" aria-label="Abrir Menu de Navegação" aria-expanded="false" aria-controls="nav-menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
+    <!-- Persistent Back Button -->
+    <a href="../../index.html#projects" class="back-btn" id="case-back-btn" aria-label="Voltar aos Estudos de Caso">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="case.back">Voltar aos Projetos</span>
+    </a>
+
     <!-- Project Specific Layer -->
     <div id="narrative-layer">
-
         <!-- Narrative details (fixed left) -->
         <div class="details" id="details-even">
-            <span class="text">PHASE</span>
+            <span class="text">FASE</span>
             <div class="title-box-1">
-                <div class="title-1">TITLE</div>
+                <div class="title-1">TÍTULO</div>
             </div>
             <div class="title-box-2">
-                <div class="title-2">SUBTITLE</div>
+                <div class="title-2">SUBTÍTULO</div>
             </div>
-            <p class="desc">Initializing project narrative...</p>
+            <p class="desc">Carregando narrativa técnica...</p>
         </div>
 
         <div class="details" id="details-odd">
-            <span class="text">PHASE</span>
+            <span class="text">FASE</span>
             <div class="title-box-1">
-                <div class="title-1">TITLE</div>
+                <div class="title-1">TÍTULO</div>
             </div>
             <div class="title-box-2">
-                <div class="title-2">SUBTITLE</div>
+                <div class="title-2">SUBTÍTULO</div>
             </div>
-            <p class="desc">Loading next chapter...</p>
+            <p class="desc">Carregando próximo capítulo...</p>
         </div>
 
         <!-- Scrollable Story Canvas -->
         <div id="story-canvas">
-            <!-- Content Injected -->
+            <!-- Injected by case-study.js -->
         </div>
-
     </div>
 
-    <!-- Persistent Back Button -->
-    <a href="../../index.html#projects" class="back-btn">
-        ← TERMINAL // EXIT_PROJECT
-    </a>
-
-
-    <!-- Footer Counter -->
-    <div class="dashboard-footer container">
+    <!-- Footer Counter & Navigation -->
+    <div class="dashboard-footer">
         <!-- Injected by case-study.js -->
     </div>
 
-    <div id="demo"></div>
+    <!-- Cards Navigation (Desktop) -->
+    <div id="demo">
+        <!-- Injected by case-study.js -->
+    </div>
 
-    <!-- CORE LOGIC / SCRIPTS -->
+    <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
     <script src="../../assets/js/data.js"></script>
     <script src="../../assets/js/core.js"></script>
     <script src="./story.js"></script>
     <script src="../../assets/js/pages/case-study.js"></script>
 </body>
-
 
 </html>

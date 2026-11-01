@@ -1,76 +1,71 @@
-# 🚀 Ricson Ramos | Data Scientist & Analytics Engineer Web Portfolio
+# Ricson Ramos | Data Scientist & Analytics Engineer Web Portfolio
 
-A high-performance, minimalist, and dynamic web portfolio built for technical recruitment and business storytelling. Designed to translate complex data science and engineering systems into measurable business solutions (ROI, retention, operational reliability). Live at: **[ricsonramos.github.io](https://ricsonramos.github.io)**
+A high-performance, minimalist, and dynamic web portfolio built for executive recruitment and business storytelling. Designed to translate complex data science and engineering systems into measurable business solutions (ROI, retention, operational reliability). Live at: **[ricsonramos.github.io](https://ricsonramos.github.io)**
 
-## ✨ Features
+## Features
 
-- **⚡ High Performance**: Fast loading times with optimized assets and minimal dependencies.
-- **📊 Data-Driven**: Fully customizable through JSON configuration files (no need to touch HTML for content updates).
-- **🎨 Dracula Theme**: Sleek, modern dark mode interface inspired by the Dracula color palette.
-- **🛸 Interactive UI**: Features periodic animations, magnetic buttons, and a unique "UFO Abduction" footer.
-- **📱 Responsive Design**: Fully optimized for all screen sizes, from mobile to ultra-wide monitors.
-- **🛠️ Integrated IDE View**: Showcases your professional experience through a code-inspired interface.
+- **High Performance**: Sub-100ms load times with zero-bloat dependencies, defer-loaded scripts, and WebP images.
+- **Dark and Light Theme**: Fluid theme switching with zero flash of unstyled content (Zero-FOUC) and persistent state across all pages.
+- **Multilingual Support**: Real-time Portuguese (pt-BR) and English (EN) switching across main page and interactive case studies.
+- **Executive Case Studies**: Interactive storytelling with timeline phases, 3D cards, metrics, and architecture deep dives.
+- **Fully Responsive**: Mobile-first design optimized for devices from compact smartphones (375px) to ultra-wide displays.
+- **Zero Heavy Frameworks**: Pure Vanilla JavaScript and modern CSS custom properties for 60fps transitions and minimal memory footprint.
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-- **Core**: HTML5, Vanilla JavaScript, CSS3
-- **Animations**: [GSAP](https://greensock.com/gsap/) (GreenSock Animation Platform)
-- **Icons**: [Simple Icons](https://simpleicons.org/)
-- **Typography**: Inter (Google Fonts)
+- **Core**: HTML5, Vanilla JavaScript (ES6+), Modern CSS3
+- **Animations**: GSAP (GreenSock Animation Platform)
+- **Architecture**: Modular Case Study Engine, CSS Custom Properties Design System
 
-## 🚀 Quick Start
-
-Follow these steps to get your portfolio up and running in minutes:
+## Quick Start
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/RicsonRamos/portifolio.git
-cd portifolio
+git clone git@github.com:RicsonRamos/RicsonRamos.github.io.git
+cd RicsonRamos.github.io
 ```
 
 ### 2. Local Development
-Since the project uses fetch to load JSON data, you'll need to run it through a local server to avoid CORS issues.
-
-**Option A: VS Code Live Server (Recommended)**
-1. Install the "Live Server" extension in VS Code.
-2. Click the **"Go Live"** button at the bottom right of the editor.
-
-**Option B: Python (No installation needed)**
-```bash
-python -m http.server 8000
-```
-Then open `http://localhost:8000` in your browser.
-
-### 3. Deploy
-Upload all files to **GitHub Pages**, **Vercel**, or **Netlify**.
-- **GitHub Pages**: Just push to the `main` branch and enable "GitHub Pages" in the repository settings.
-
-## ⚙️ Customization
-
-Customize the entire site by editing the files in the `/data` directory:
-
-- **`config.json`**: Update your name, role, social links, and SEO settings.
-- **`projects.json`**: Add or remove your projects with descriptions and tech stacks.
-- **`experience.json`**: Update your professional timeline and the code snippets shown in the IDE window.
-
-## 📁 Project Structure
+Run a local static server to test themes and language switching:
 
 ```bash
-├── assets/          # CSS, JS, and Media assets
-├── data/            # JSON Configuration files (Edit these!)
-├── projetos/        # Individual project detail pages
-├── index.html       # Main entry point
-└── 404.html         # Custom error page
+python3 -m http.server 8000
+```
+Then visit `http://localhost:8000` in your browser.
+
+## Project Structure
+
+```bash
+├── assets/
+│   ├── css/
+│   │   ├── main.css          # Design system, themes (dark/light), typography, navbar
+│   │   ├── storytelling.css  # Case study layout, interactive phases, canvas
+│   │   └── 404.css
+│   ├── js/
+│   │   ├── data.js           # Bilingual data catalog (pt-BR & EN)
+│   │   ├── core.js           # Shared navigation, theme & language controller
+│   │   └── pages/
+│   │       ├── home.js       # Homepage rendering and filter tabs
+│   │       └── case-study.js # Multilingual case study engine
+│   └── images/               # Optimized WebP visual assets
+├── projetos/                 # Individual case study deep dives
+│   ├── spacex/
+│   ├── churn/
+│   ├── olist-data-platform/
+│   ├── sales-forecasting/
+│   ├── macropulse/
+│   ├── obsidian-ai/
+│   ├── automation-saas/
+│   └── smtp/
+├── index.html                # Main executive portfolio
+├── about.html                # Journey & technical philosophy
+└── 404.html                  # Custom animated error page
 ```
 
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to open an issue or submit a pull request if you have ideas for new features or improvements.
-
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-Built with ⚡ by [Ricson Ramos](https://github.com/RicsonRamos)
+Maintained by [Ricson Ramos](https://github.com/RicsonRamos)
