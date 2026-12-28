@@ -222,6 +222,38 @@ const PortfolioData = {
                     url: "projetos/obsidian-ai/index.html",
                     github: "https://github.com/RicsonRamos/obsidian-ai",
                     featured: false
+                },
+                {
+                    id: "gigflow",
+                    title: "GigFlow Intelligence",
+                    subtitle: "Inteligência Freelance & Propostas com IA",
+                    image: "assets/images/windows.webp",
+                    category: "ml",
+                    categoryLabel: "IA Generativa & Automação",
+                    roiBadge: "Prospecção Automatizada",
+                    problem: "Encontrar projetos freelance aderentes e escrever propostas competitivas consome horas toda semana.",
+                    solution: "Motor autônomo que monitora plataformas, pontua oportunidades e gera propostas personalizadas com IA.",
+                    impact: "Funil de prospecção contínuo com priorização por aderência técnica e potencial de retorno.",
+                    tags: ["Python", "LLM", "Automação", "APIs"],
+                    url: "https://github.com/RicsonRamos/gigflow",
+                    github: "https://github.com/RicsonRamos/gigflow",
+                    featured: false
+                },
+                {
+                    id: "ransomlook",
+                    title: "RansomLook Live Platform",
+                    subtitle: "Monitoramento de Ameaças & OSINT",
+                    image: "assets/images/windows.webp",
+                    category: "analytics",
+                    categoryLabel: "Inteligência & Segurança",
+                    roiBadge: "Consciência Situacional",
+                    problem: "Grupos de ransomware publicam vítimas em ritmo acelerado, e acompanhar essas fontes manualmente é inviável.",
+                    solution: "Plataforma em Python que coleta, organiza e apresenta atividade de grupos de ransomware em tempo real.",
+                    impact: "Visão consolidada de ameaças para análise de risco, pesquisa em cibersegurança e estudos forenses.",
+                    tags: ["Python", "OSINT", "Threat Intelligence", "Cibersegurança"],
+                    url: "https://github.com/RicsonRamos/RansomLook-live-plataform",
+                    github: "https://github.com/RicsonRamos/RansomLook-live-plataform",
+                    featured: false
                 }
             ],
 
@@ -539,6 +571,38 @@ const PortfolioData = {
                     tags: ["LLM", "Ollama", "Gemini", "Next.js", "Python"],
                     url: "projetos/obsidian-ai/index.html",
                     github: "https://github.com/RicsonRamos/obsidian-ai",
+                    featured: false
+                },
+                {
+                    id: "gigflow",
+                    title: "GigFlow Intelligence",
+                    subtitle: "Freelance Intelligence & AI Proposals",
+                    image: "assets/images/windows.webp",
+                    category: "ml",
+                    categoryLabel: "Generative AI & Automation",
+                    roiBadge: "Automated Prospecting",
+                    problem: "Finding fitting freelance projects and writing competitive proposals eats hours every week.",
+                    solution: "Autonomous engine that monitors platforms, scores opportunities and drafts tailored proposals with AI.",
+                    impact: "A continuous prospecting funnel prioritized by technical fit and return potential.",
+                    tags: ["Python", "LLM", "Automation", "APIs"],
+                    url: "https://github.com/RicsonRamos/gigflow",
+                    github: "https://github.com/RicsonRamos/gigflow",
+                    featured: false
+                },
+                {
+                    id: "ransomlook",
+                    title: "RansomLook Live Platform",
+                    subtitle: "Threat Monitoring & OSINT",
+                    image: "assets/images/windows.webp",
+                    category: "analytics",
+                    categoryLabel: "Intelligence & Security",
+                    roiBadge: "Situational Awareness",
+                    problem: "Ransomware groups publish victims at a fast pace, and tracking those sources by hand is not feasible.",
+                    solution: "Python platform that collects, organizes and presents ransomware group activity in real time.",
+                    impact: "A consolidated threat view for risk analysis, cybersecurity research and forensic studies.",
+                    tags: ["Python", "OSINT", "Threat Intelligence", "Cybersecurity"],
+                    url: "https://github.com/RicsonRamos/RansomLook-live-plataform",
+                    github: "https://github.com/RicsonRamos/RansomLook-live-plataform",
                     featured: false
                 }
             ],
